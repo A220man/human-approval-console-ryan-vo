@@ -148,27 +148,6 @@ def get_webhook_delivery_stats_by_webhook(
 
 
 # Delivery history endpoints - must come before /{webhook_id} to avoid path parameter conflicts
-@router.get("/deliveries", response_model=WebhookDeliveriesListResponse)
-def list_webhook_deliveries(
-    webhook_id: Optional[str] = Query(None),
-    success: Optional[bool] = Query(None),
-    limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0),
-    since: Optional[str] = Query(None),
-    until: Optional[str] = Query(None),
-    user: UserProfile = Depends(require_role(["viewer", "analyst", "admin"]))
-) -> WebhookDeliveriesListResponse:
-    """List webhook delivery attempts across all webhooks with filtering."""
-    result = WebhookService.get_webhook_deliveries(
-        webhook_id=webhook_id,
-        success=success,
-        limit=limit,
-        offset=offset,
-        since=since,
-        until=until,
-    )
-    return WebhookDeliveriesListResponse(**result)
-
 
 @router.get("/{webhook_id}/deliveries", response_model=WebhookDeliveriesListResponse)
 def list_webhook_deliveries_by_webhook(
