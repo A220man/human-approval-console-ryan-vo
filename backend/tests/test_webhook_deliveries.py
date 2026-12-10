@@ -288,3 +288,27 @@ def test_webhook_deliveries_since_after_until(admin_client):
 
 
 # End of file tests
+
+def test_webhook_deliveries_global_since_after_until(admin_client):
+    """Verifies that filtering global deliveries with since after until returns empty results."""
+    # Create a webhook
+    wh = admin_client.post("/api/webhooks", json={
+        "name": "Global Since/Until Edge Test Webhook",
+        "url": "https://example.com/webhook",
+        "secret": "secret",
+        "enabled": True,
+        "max_retries": 1
+    }).json()
+
+    # Dispatch test to create delivery records
+    admin_client.post(f"/api/webhooks/{wh['id']}/test")
+
+    # Filter global deliveries with since after until should return empty results
+    from datetime import datetime, timedelta, timezone
+    since = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()  # Future
+    until = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()  # Past
+    resp = admin_client.get("/api/webhooks/deliveries", params={"since": since, "until": until})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["total"] == 0
+    assert data["items"] == []
