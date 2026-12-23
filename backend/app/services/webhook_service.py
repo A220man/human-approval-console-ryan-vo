@@ -428,6 +428,23 @@ class WebhookService:
         if until:
             base_query += " AND created_at <= ?"
             params.append(until)
+
+        # Ensure date range is valid: since must be <= until
+        if since and until and since > until:
+            # Return empty result since no timestamps can satisfy both conditions
+            return {
+                "webhook_id": webhook_id,
+                "webhook_name": None,
+                "total_deliveries": 0,
+                "successful_deliveries": 0,
+                "failed_deliveries": 0,
+                "success_rate": 0.0,
+                "unique_actions": 0,
+                "unique_receipts": 0,
+                "event_types": {},
+                "avg_attempts_per_delivery": 0.0,
+                "date_range": {"earliest": None, "latest": None}
+            }
         
         # Get all deliveries for stats calculation
         query = f"""
